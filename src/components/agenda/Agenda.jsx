@@ -189,8 +189,9 @@ export default function Agenda() {
   const [professoresDisponiveis, setProfessoresDisponiveis] = useState([]);
   // Quem enxerga a agenda é quem tem a tela liberada (o menu já protege a rota).
   const { podeAcessar } = usePermissoes();
-  const { professorId, ehAdministrador, carregando: carregandoUsuario } = useUsuarioAtual();
-  const podeGerenciar = podeAcessar('TELA_AGENDA');
+  const { professorId, ehAdministrador, ehAluno, carregando: carregandoUsuario } = useUsuarioAtual();
+  // Aluno só consulta a própria agenda
+  const podeGerenciar = !ehAluno && podeAcessar('TELA_AGENDA');
 
   const temAlteracoesNovoEvento = () => {
     return novoEvento.nome.trim() !== '' || novoEvento.descricao.trim() !== '' || novoEvento.professorId !== '';
@@ -513,8 +514,12 @@ export default function Agenda() {
           return link ? { ...aula, linkDaAula: link } : aula;
         });
 
-        if (!ehAdministrador) {
-          const turmasResposta = await turmasService.listar().catch(() => []);
+        // O backend já devolve ao aluno somente as aulas dele
+        if (!ehAdministrador && !ehAluno) {
+          const [turmasResposta, contratosResposta] = await Promise.all([
+            turmasService.listar(),
+            contratosService.listar(),
+          ]);
           const turmas = extrairLista(turmasResposta);
           const turmasDoProfessor = new Set(turmas
             .filter((turma) => String(obterProfessorIdTurma(turma) ?? '') === String(professorId ?? ''))
@@ -553,7 +558,7 @@ export default function Agenda() {
     return () => {
       ignorar = true;
     };
-  }, [dataAtual, versaoAulas, professorId, ehAdministrador, carregandoUsuario]);
+  }, [dataAtual, versaoAulas, professorId, ehAdministrador, ehAluno, carregandoUsuario]);
 
   const alturaHora = isFiltersOpen ? ALTURA_HORA + 7 : ALTURA_HORA;
 
