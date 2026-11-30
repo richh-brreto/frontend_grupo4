@@ -7,7 +7,15 @@ import { useChat } from './chatContext';
 import { usePermissoes, useUsuarioAtual } from '../../utils/permissions';
 import './ChatWidget.css';
 
-const mensagemErro = (error, padrao) => error.response?.data?.error || padrao;
+const mensagemErro = (error, padrao) => {
+  const status = error?.response?.status;
+  const msgBackend = error?.response?.data?.error || error?.response?.data?.message;
+
+  if (status === 429 || msgBackend?.includes('429') || /quota|rate limit|too many/i.test(msgBackend || '')) {
+    return 'O assistente atingiu o limite de consultas momentâneo. Por favor, aguarde alguns instantes e tente novamente.';
+  }
+  return msgBackend || padrao;
+};
 
 export default function ChatWidget() {
   const { podeAcessar } = usePermissoes();

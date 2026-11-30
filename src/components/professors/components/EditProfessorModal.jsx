@@ -90,7 +90,7 @@ export default function EditProfessorModal({ professor, onClose, onSave, onDelet
         setErro(MENSAGEM_EMAIL_DUPLICADO);
         return;
       }
-      await onSave({ ...form, telefone: form.telefone, horariosIds });
+      await onSave({ ...form, telefone: telefoneNumeros, horariosIds });
       onClose();
     } catch (error) {
       setErro(error.message);
