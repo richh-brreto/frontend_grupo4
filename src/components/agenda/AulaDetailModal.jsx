@@ -4,6 +4,11 @@ import ButtonContainer from '../layout/ButtonContainer';
 
 const cortarSegundos = (hora) => (hora ? hora.slice(0, 5) : '');
 
+const formatarLinkAula = (url) => {
+  if (!url) return '';
+  return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+};
+
 const formatarParticipantes = (aula) => {
   if (!aula.ativos || aula.ativos.length === 0) return 'Sem participantes';
   return aula.ativos.map(p => p.aluno).join(', ');
@@ -45,6 +50,25 @@ export default function AulaDetailModal({ aula, onClose, onEditar, podeGerenciar
           <div className="aula-detail-field">
             <span className="aula-detail-label">Professor:</span>
             <span>{aula.professor || 'Sem professor'}</span>
+          </div>
+
+          <div className="aula-detail-field">
+            <span className="aula-detail-label">Link da aula:</span>
+            <span>
+              {aula.linkDaAula ? (
+                <a
+                  href={formatarLinkAula(aula.linkDaAula)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="contract-link-action"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Acessar aula ↗
+                </a>
+              ) : (
+                '—'
+              )}
+            </span>
           </div>
 
           <div className="aula-detail-field">

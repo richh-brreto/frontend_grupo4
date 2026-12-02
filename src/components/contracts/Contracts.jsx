@@ -115,7 +115,6 @@ export default function Contracts() {
     () => String(location.state?.alunoCadastro?.id || '')
   );
   const [contractType, setContractType] = useState('individual');
-  const [contractFilter, setContractFilter] = useState('ativos');
 
   const [professoresDisponiveis, setProfessoresDisponiveis] = useState([]);
   const [turmasDisponiveis, setTurmasDisponiveis] = useState([]);
@@ -670,10 +669,7 @@ export default function Contracts() {
 
   const contratosFiltrados = contratos
     .filter((contrato) => ehAdministrador
-      || contratoPertenceAoProfessor(contrato, professorId, turmasDoSistema))
-    .filter((contrato) => contractFilter === 'ativos'
-      ? contratoEhAtivo(contrato)
-      : !contratoEhAtivo(contrato));
+      || contratoPertenceAoProfessor(contrato, professorId, turmasDoSistema));
   const turmaIdDetalhes = contratoDetalhes ? obterTurmaIdContrato(contratoDetalhes) : null;
   const turmaDetalhes = contratoDetalhes?.turma
     ?? turmasDoSistema.find((turma) => String(turma.id) === String(turmaIdDetalhes));
@@ -709,22 +705,6 @@ export default function Contracts() {
               <h1>Contratos</h1>
             </div>
             <ButtonContainer>
-              <div className="filter-segment" role="group" aria-label="Filtrar contratos por status">
-                <Button
-                  variant={contractFilter === 'ativos' ? 'primary' : 'secondary'}
-                  aria-pressed={contractFilter === 'ativos'}
-                  onClick={() => setContractFilter('ativos')}
-                >
-                  Ativos
-                </Button>
-                <Button
-                  variant={contractFilter === 'inativos' ? 'primary' : 'secondary'}
-                  aria-pressed={contractFilter === 'inativos'}
-                  onClick={() => setContractFilter('inativos')}
-                >
-                  Inativos
-                </Button>
-              </div>
               {ehAdministrador && (
                 <Button variant="primary" onClick={abrirModalAdicionar} disabled={carregandoOperacao}>Adicionar Contrato</Button>
               )}
@@ -754,10 +734,7 @@ export default function Contracts() {
                         <p className="contract-eyebrow">Contrato {contrato.id + 1}</p>
                         <h3>{contrato.tipo}</h3>
                       </div>
-                      <span className={`contract-status-pill ${contratoEhAtivo(contrato) ? 'ativo' : 'inativo'}`}>
-                      {contratoEhAtivo(contrato) ? 'Ativo' : 'Inativo'}
-                    </span>
-                  </div>
+                    </div>
 
                   <div className="contract-meta">
                     <div>

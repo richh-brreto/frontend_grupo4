@@ -90,6 +90,9 @@ const agruparAulas = (aulas) => {
     }
 
     const grupo = grupos.get(chave);
+    if (!grupo.linkDaAula && aula.linkDaAula) {
+      grupo.linkDaAula = aula.linkDaAula;
+    }
     grupo.aulaIds.push(aula.id);
     grupo.participantes.push({
       aulaId: aula.id,
@@ -119,17 +122,23 @@ const agruparAulas = (aulas) => {
   ));
 };
 
-const renderizarTextoAula = (aula) => (
-  <>
-    <div className="evento-label">
-      {aula.turmaId ? aula.conta : 'Individual'}
-      {aula.professor && <span className="evento-professor"> · Prof. {aula.professor}</span>}
-    </div>
-    <div className="evento-label">
-      {aula.turmaId ? aula.turma : `Aluno(a) ${aula.conta}`}
-    </div>
-  </>
-);
+const renderizarTextoAula = (aula) => {
+  const linha1 = aula.turmaId
+    ? `${aula.conta}${aula.professor ? ` · Prof. ${aula.professor}` : ''}`
+    : `Individual${aula.professor ? ` · Prof. ${aula.professor}` : ''}`;
+  const linha2 = aula.turmaId ? aula.turma : `Aluno(a) ${aula.conta}`;
+
+  return (
+    <>
+      <div className="evento-label" title={linha1}>
+        {linha1}
+      </div>
+      <div className="evento-label" title={linha2}>
+        {linha2}
+      </div>
+    </>
+  );
+};
 
 const formatarDiaMes = (dataIso) => {
   const [, mes, dia] = dataIso.split('-');
@@ -482,8 +491,28 @@ export default function Agenda() {
         setCarregando(true);
         setErroCarregamento('');
         const semana = obterDiasSemana(dataAtual);
-        const resposta = await aulasService.listarPorPeriodo(semana[0].data, semana[semana.length - 1].data);
-        let aulasVisiveis = resposta;
+        const [resposta, contratosResposta] = await Promise.all([
+          aulasService.listarPorPeriodo(semana[0].data, semana[semana.length - 1].data),
+          contratosService.listar().catch(() => [])
+        ]);
+        const contratos = extrairLista(contratosResposta);
+        const linkPorContratoId = new Map(
+          contratos
+            .filter((c) => c && c.id != null && c.linkDaAula)
+            .map((c) => [String(c.id), c.linkDaAula])
+        );
+
+        const linkPorTurmaId = new Map(
+          contratos
+            .filter((c) => c && c.turma?.id != null && c.linkDaAula)
+            .map((c) => [String(c.turma.id), c.linkDaAula])
+        );
+
+        let aulasVisiveis = resposta.map((aula) => {
+          const link = linkPorContratoId.get(String(aula.contratoId))
+            || (aula.turmaId ? linkPorTurmaId.get(String(aula.turmaId)) : null);
+          return link ? { ...aula, linkDaAula: link } : aula;
+        });
 
         // O backend já devolve ao aluno somente as aulas dele
         if (!ehAdministrador && !ehAluno) {
@@ -492,7 +521,6 @@ export default function Agenda() {
             contratosService.listar(),
           ]);
           const turmas = extrairLista(turmasResposta);
-          const contratos = extrairLista(contratosResposta);
           const turmasDoProfessor = new Set(turmas
             .filter((turma) => String(obterProfessorIdTurma(turma) ?? '') === String(professorId ?? ''))
             .map((turma) => String(turma.id)));
@@ -500,7 +528,7 @@ export default function Agenda() {
             .filter((contrato) => contratoPertenceAoProfessor(contrato, professorId, turmas))
             .map((contrato) => String(contrato.id)));
 
-          aulasVisiveis = resposta.filter((aula) => {
+          aulasVisiveis = aulasVisiveis.filter((aula) => {
             if (aula.turmaId != null) return turmasDoProfessor.has(String(aula.turmaId));
 
             const professorDaAula = aula.professorId

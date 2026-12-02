@@ -85,7 +85,7 @@ export default function EditStudentModal({ aluno, onClose, onSave, onChange, onD
         setErro(MENSAGEM_EMAIL_DUPLICADO);
         return;
       }
-      await onSave(aluno);
+      await onSave({ ...aluno, telefone: telefoneNumeros });
       onClose();
     } catch (error) {
       setErro(error.message);

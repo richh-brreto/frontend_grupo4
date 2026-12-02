@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import Button from '../layout/Button';
 import ButtonContainer from '../layout/ButtonContainer';
@@ -26,6 +27,10 @@ const ehAdministradorDoSistema = (professor) =>
   String(professor?.id) === '1';
 
 export default function Professors() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filtroUrl = searchParams.get('filtro');
+  const filtroInicial = filtroUrl === 'inativos' ? 'inativos' : 'ativos';
+
   const { professorId, ehAdministrador } = useUsuarioAtual();
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedProfessor, setSelectedProfessor] = useState(null);
@@ -42,7 +47,20 @@ export default function Professors() {
     editarProfessor,
     excluirProfessor,
     alternarStatus,
-  } = useProfessores();
+  } = useProfessores(filtroInicial);
+
+  const mudarFiltro = (novoFiltro) => {
+    setFiltro(novoFiltro);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (novoFiltro === 'inativos') {
+        next.set('filtro', 'inativos');
+      } else {
+        next.delete('filtro');
+      }
+      return next;
+    });
+  };
 
   if (loading) return <p>Carregando professores...</p>;
   if (error) return <p>Erro ao carregar professores: {error}</p>;
@@ -118,10 +136,10 @@ export default function Professors() {
                 className="professor-search-input"
               />
               <div className="filter-segment" role="group" aria-label="Filtrar professores por status">
-                <Button variant={filtro === 'ativos' ? 'primary' : 'secondary'} aria-pressed={filtro === 'ativos'} onClick={() => setFiltro('ativos')}>
+                <Button variant={filtro === 'ativos' ? 'primary' : 'secondary'} aria-pressed={filtro === 'ativos'} onClick={() => mudarFiltro('ativos')}>
                   Ativos
                 </Button>
-                <Button variant={filtro === 'inativos' ? 'primary' : 'secondary'} aria-pressed={filtro === 'inativos'} onClick={() => setFiltro('inativos')}>
+                <Button variant={filtro === 'inativos' ? 'primary' : 'secondary'} aria-pressed={filtro === 'inativos'} onClick={() => mudarFiltro('inativos')}>
                   Inativos
                 </Button>
               </div>

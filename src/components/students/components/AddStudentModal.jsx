@@ -82,7 +82,7 @@ export default function AddStudentModal({ onClose, onSave }) {
     const payload = {
       nome: form.nome,
       email: form.email,
-      telefone: form.telefone,
+      telefone: telefoneNumeros,
       nivel: form.nivel,
       horariosIds: [0]
     };

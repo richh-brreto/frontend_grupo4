@@ -37,11 +37,11 @@ const normalizarProfessor = (professor, horariosCatalogo) => {
   };
 };
 
-export function useProfessores() {
+export function useProfessores(filtroInicial = 'ativos') {
   const [professores, setProfessores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [filtro, setFiltro] = useState('ativos');
+  const [filtro, setFiltro] = useState(filtroInicial);
 
   const carregarProfessores = useCallback(() => {
     setLoading(true);

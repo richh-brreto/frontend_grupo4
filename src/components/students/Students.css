@@ -253,7 +253,11 @@
   flex-wrap: wrap;
   gap: 12px 20px;
   padding-top: 16px;
+  padding-bottom: 20px;
+  padding-right: 180px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 10;
 }
 
 .student-pagination-info {

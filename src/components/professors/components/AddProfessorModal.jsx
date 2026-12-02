@@ -72,7 +72,7 @@ export default function AddProfessorModal({ onClose, onSave }) {
     const payload = {
       nome: form.nome,
       email: form.email,
-      telefone: form.telefone,
+      telefone: telefoneNumeros,
       horariosIds: horariosIds,
       // Telas escolhidas aqui viram linhas em professor_permissao
       permissoes: form.permissoes,
